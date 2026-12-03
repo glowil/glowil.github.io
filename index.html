@@ -45,6 +45,9 @@
     <label for="l-pass">סיסמה</label>
     <input id="l-pass" type="password" autocomplete="current-password">
     <button class="main" id="l-go">כניסה</button>
+    <div class="center" style="color:var(--mut);font-size:13px;margin:12px 0 8px">או</div>
+    <button class="main" id="l-google" type="button" style="background:#fff;color:#222;border:1px solid var(--line)">כניסה עם Google</button>
+    <div class="center" style="color:var(--mut);font-size:12px;margin-top:6px">בכניסה עם Google אתה מאשר את <a href="terms.html" target="_blank" style="color:var(--or)">תנאי השימוש</a></div>
     <div class="center"><button class="link" id="l-forgot">שכחתי סיסמה</button></div>
     <div class="center"><button class="link" id="l-toreg">אין לך חשבון? הרשמה</button></div>
     <div class="center"><button class="link" id="l-cancel" hidden>חזרה לחשבון קיים</button></div>
@@ -72,7 +75,7 @@
   <!-- אימות מייל -->
   <section id="v-verify" hidden>
     <h2>אימות כתובת מייל</h2>
-    <div class="card">שלחנו קישור אימות אל <b id="v-email"></b>.<br>לחץ עליו, וחזור לכאן.<br><span style="color:var(--mut);font-size:13px">לא הגיע? בדוק גם בספאם.</span></div>
+    <div class="card">שלחנו קישור אימות אל <b id="v-email"></b>.<br>לחץ עליו, וחזור לכאן.<br><span style="color:var(--mut);font-size:13px">המייל נשלח ממערכת האימות הרשמית של Glow (Google Firebase), מהכתובת noreply@darknet-27a5a.firebaseapp.com, והוא באנגלית. הקישור בו בטוח ושייך לאפליקציה.<br>לא הגיע? בדוק גם בספאם.</span></div>
     <button class="main" id="v-done">אימתתי, המשך</button>
     <button class="ghost" id="v-resend">שלח שוב</button>
     <button class="ghost" id="v-out">יציאה</button>
@@ -241,7 +244,10 @@ async function ensureProfile0(user){
   const uref=F.doc(db,"users",user.uid);
   const snap=await F.getDoc(uref);
   if(snap.exists())return snap.data();
-  const [first,last]=String(user.displayName||"").split("|");
+  const dn=String(user.displayName||"");
+  let first,last;
+  if(dn.includes("|"))[first,last]=dn.split("|");
+  else{const i=dn.indexOf(" ");first=i<0?dn:dn.slice(0,i);last=i<0?"":dn.slice(i+1)}
   for(let i=0;i<6;i++){
     const name=randName(),nref=F.doc(db,"usernames",name);
     try{
@@ -312,6 +318,15 @@ $("l-go").onclick=async()=>{
   finally{busy("l-go",false)}
 };
 $("l-pass").addEventListener("keydown",e=>{if(e.key==="Enter")$("l-go").click()});
+$("l-google").onclick=async()=>{
+  busy("l-google",true);msg("l-msg","נפתח חלון Google…");
+  try{await A.signInWithPopup(auth,new A.GoogleAuthProvider());msg("l-msg","")}
+  catch(e){
+    if(e&&(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request"))msg("l-msg","");
+    else if(e&&e.code==="auth/popup-blocked")msg("l-msg","הדפדפן חסם את החלון. אפשר חלונות קופצים ונסה שוב","bad");
+    else msg("l-msg",eMsg(e),"bad")}
+  finally{busy("l-google",false)}
+};
 
 /* ---- אימות מייל ---- */
 $("v-done").onclick=async()=>{
