@@ -61,6 +61,9 @@
       <div><label for="r-first">שם פרטי</label><input id="r-first" autocomplete="given-name" maxlength="40"></div>
       <div><label for="r-last">שם משפחה (לא חובה)</label><input id="r-last" autocomplete="family-name" maxlength="40"></div>
     </div>
+    <label for="r-user">שם משתמש (לא חובה)</label>
+    <input id="r-user" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="ריק = נקבע לך שם אוטומטי">
+    <div style="color:var(--mut);font-size:12px;margin-top:4px">אותיות באנגלית, ספרות וקו תחתון, 3 עד 20 תווים. אפשר לשנות גם אחר כך.</div>
     <label for="r-email">אימייל</label>
     <input id="r-email" type="email" autocomplete="email" inputmode="email">
     <label for="r-pass">סיסמה (לפחות 8 תווים)</label>
@@ -98,7 +101,7 @@
       <div style="font-size:20px;margin-bottom:6px">שלום <span id="h-name"></span></div>
       <div class="tag" id="h-user" dir="ltr"></div>
     </div>
-    <button class="main" id="h-open">כניסה לרשת</button>
+    <button class="main" id="h-open">כניסה</button>
     <button class="ghost" id="h-settings">הגדרות</button>
     <div id="h-panel" hidden>
       <button class="ghost" id="h-edit">שינוי שם משתמש</button>
@@ -245,11 +248,13 @@ async function ensureProfile0(user){
   const snap=await F.getDoc(uref);
   if(snap.exists())return snap.data();
   const dn=String(user.displayName||"");
-  let first,last;
-  if(dn.includes("|"))[first,last]=dn.split("|");
+  let first,last,want="";
+  if(dn.includes("|"))[first,last,want]=dn.split("|");
   else{const i=dn.indexOf(" ");first=i<0?dn:dn.slice(0,i);last=i<0?"":dn.slice(i+1)}
-  for(let i=0;i<6;i++){
-    const name=randName(),nref=F.doc(db,"usernames",name);
+  want=String(want||"").toLowerCase();
+  if(!(/^[a-z0-9_]{3,20}$/.test(want)&&!isReserved(want)))want="";
+  for(let i=0;i<7;i++){
+    const name=(i===0&&want)?want:randName(),nref=F.doc(db,"usernames",name);
     try{
       await F.runTransaction(db,async tx=>{
         const n=await tx.get(nref);
@@ -293,6 +298,9 @@ $("f-back").onclick=()=>{msg("l-msg");show("login")};
 $("r-go").onclick=async()=>{
   const first=$("r-first").value.trim(),last=$("r-last").value.trim(),email=$("r-email").value.trim(),pass=$("r-pass").value;
   if(!first){msg("r-msg","נא למלא שם פרטי","bad");return}
+  const uname=$("r-user").value.trim().toLowerCase();
+  if(uname&&!/^[a-z0-9_]{3,20}$/.test(uname)){msg("r-msg","שם משתמש: אותיות באנגלית, ספרות וקו תחתון, 3 עד 20 תווים","bad");return}
+  if(uname&&isReserved(uname)){msg("r-msg","שם המשתמש הזה שמור, בחר אחר","bad");return}
   if(!email){msg("r-msg","נא להזין מייל","bad");return}
   if(pass.length<8){msg("r-msg","הסיסמה חייבת להכיל לפחות 8 תווים","bad");return}
   if(!$("r-terms").checked){msg("r-msg","יש לאשר את תנאי השימוש כדי להירשם","bad");return}
@@ -300,7 +308,7 @@ $("r-go").onclick=async()=>{
   try{
     handling=true;
     const cr=await A.createUserWithEmailAndPassword(auth,email,pass);
-    await A.updateProfile(cr.user,{displayName:first.replace(/\|/g," ")+"|"+last.replace(/\|/g," ")});
+    await A.updateProfile(cr.user,{displayName:first.replace(/\|/g," ")+"|"+last.replace(/\|/g," ")+"|"+uname});
     await A.sendEmailVerification(cr.user,{url:location.origin+location.pathname});
     handling=false;
     $("v-email").textContent=cr.user.email;msg("v-msg","נשלח אליך מייל אימות","ok");show("verify");
