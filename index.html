@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glow</title>
+<style>
+  :root{--bg:#000;--fg:#fff;--mut:#9a9a9a;--line:#2a2a2a;--or:#ff7a00;--bad:#ff5a4d;--ok:#3ddc84}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px 16px}
+  main{width:100%;max-width:400px}
+  h1{font-size:34px;margin:0 0 4px;text-align:center;letter-spacing:.5px}
+  .sub{color:var(--mut);text-align:center;margin:0 0 26px;font-size:14px}
+  h2{font-size:20px;margin:0 0 14px}
+  label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
+  input{width:100%;background:#0d0d0d;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;outline:none}
+  input:focus{border-color:var(--or)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button{font:inherit;cursor:pointer}
+  .main{width:100%;margin-top:18px;background:var(--or);color:#fff;border:0;border-radius:24px;padding:14px;font-size:16px;font-weight:600}
+  .main:disabled{opacity:.5}
+  .link{background:none;border:0;color:var(--or);padding:8px 0;font-size:14px}
+  .center{text-align:center}
+  .msg{min-height:20px;margin-top:12px;font-size:14px;text-align:center}
+  .msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+  .card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+  .tag{color:var(--or);font-weight:600}
+  .acct{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;color:var(--fg);border:0;border-radius:10px;padding:10px 6px;font-size:15px;text-align:start}
+  .acct.on{color:var(--or)}
+  .ghost{width:100%;margin-top:10px;background:none;color:var(--fg);border:1px solid var(--line);border-radius:24px;padding:12px;font-size:15px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Glow</h1>
+  <p class="sub" id="sub">&nbsp;</p>
+  <div id="trust" hidden style="border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 18px;font-size:15px;text-align:center;color:var(--or);font-weight:600">רשת חברתית ישראלית</div>
+
+  <!-- כניסה -->
+  <section id="v-login" hidden>
+    <h2>כניסה</h2>
+    <label for="l-email">אימייל</label>
+    <input id="l-email" type="email" autocomplete="email" inputmode="email">
+    <label for="l-pass">סיסמה</label>
+    <input id="l-pass" type="password" autocomplete="current-password">
+    <button class="main" id="l-go">כניסה</button>
+    <div class="center"><button class="link" id="l-forgot">שכחתי סיסמה</button></div>
+    <div class="center"><button class="link" id="l-toreg">אין לך חשבון? הרשמה</button></div>
+    <div class="center"><button class="link" id="l-cancel" hidden>חזרה לחשבון קיים</button></div>
+    <div class="msg" id="l-msg"></div>
+  </section>
+
+  <!-- הרשמה -->
+  <section id="v-reg" hidden>
+    <h2>הרשמה</h2>
+    <div class="two">
+      <div><label for="r-first">שם פרטי</label><input id="r-first" autocomplete="given-name" maxlength="40"></div>
+      <div><label for="r-last">שם משפחה (לא חובה)</label><input id="r-last" autocomplete="family-name" maxlength="40"></div>
+    </div>
+    <label for="r-email">אימייל</label>
+    <input id="r-email" type="email" autocomplete="email" inputmode="email">
+    <label for="r-pass">סיסמה (לפחות 8 תווים)</label>
+    <input id="r-pass" type="password" autocomplete="new-password">
+    <label style="display:flex;align-items:flex-start;gap:10px;margin:16px 0 0;font-size:14px;color:var(--fg)"><input type="checkbox" id="r-terms" style="width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--or)"><span>אני מאשר/ת את <a href="terms.html" target="_blank" style="color:var(--or)">תנאי השימוש</a></span></label>
+    <button class="main" id="r-go">הרשמה</button>
+
+    <div class="center"><button class="link" id="r-tologin">כבר יש לך חשבון? כניסה</button></div>
+    <div class="msg" id="r-msg"></div>
+  </section>
+
+  <!-- אימות מייל -->
+  <section id="v-verify" hidden>
+    <h2>אימות כתובת מייל</h2>
+    <div class="card">שלחנו קישור אימות אל <b id="v-email"></b>.<br>לחץ עליו, וחזור לכאן.<br><span style="color:var(--mut);font-size:13px">לא הגיע? בדוק גם בספאם.</span></div>
+    <button class="main" id="v-done">אימתתי, המשך</button>
+    <button class="ghost" id="v-resend">שלח שוב</button>
+    <button class="ghost" id="v-out">יציאה</button>
+    <div class="msg" id="v-msg"></div>
+  </section>
+
+  <!-- איפוס סיסמה -->
+  <section id="v-forgot" hidden>
+    <h2>איפוס סיסמה</h2>
+    <label for="f-email">אימייל</label>
+    <input id="f-email" type="email" autocomplete="email" inputmode="email">
+    <button class="main" id="f-go">שלח קישור לאיפוס</button>
+    <div class="center"><button class="link" id="f-back">חזרה לכניסה</button></div>
+    <div class="msg" id="f-msg"></div>
+  </section>
+
+  <!-- בית (זמני) -->
+  <section id="v-home" hidden>
+    <div class="card center">
+      <div style="font-size:20px;margin-bottom:6px">שלום <span id="h-name"></span></div>
+      <div class="tag" id="h-user" dir="ltr"></div>
+    </div>
+    <button class="main" id="h-open">כניסה לרשת</button>
+    <button class="ghost" id="h-settings">הגדרות</button>
+    <div id="h-panel" hidden>
+      <button class="ghost" id="h-edit">שינוי שם משתמש</button>
+      <div id="h-editbox" hidden>
+        <label for="h-new">שם משתמש חדש (אנגלית קטנה, ספרות וקו תחתון, 3-20 תווים)</label>
+        <input id="h-new" dir="ltr" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false">
+        <button class="main" id="h-save">שמירה</button>
+        <div class="msg" id="h-msg"></div>
+      </div>
+      <div class="card" style="padding:10px">
+        <div style="color:var(--mut);font-size:13px;margin-bottom:8px">החשבונות שלך</div>
+        <div id="h-accts"></div>
+      </div>
+      <button class="ghost" id="h-add">הוספת חשבון</button>
+      <button class="ghost" id="h-out">התנתקות</button>
+    </div>
+    <p class="center" style="color:var(--mut);font-size:14px">בשלבים הבאים נחבר לכאן את שאר האתר.</p>
+  </section>
+</main>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const firebaseConfig={
+  apiKey:"AIzaSyB6kxHaH8UgQ9GGkGwtHIPhMqfM-DvVr7k",
+  authDomain:"darknet-27a5a.firebaseapp.com",
+  projectId:"darknet-27a5a",
+  storageBucket:"darknet-27a5a.firebasestorage.app",
+  messagingSenderId:"155330649709",
+  appId:"1:155330649709:web:b1e70ff8fb4bc67bb82964"
+};
+const B="https://www.gstatic.com/firebasejs/10.12.2/";
+const [{initializeApp},A,F]=await Promise.all([
+  import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let slots=LS.get("dn_slots",null);
+if(!Array.isArray(slots)||!slots.length)slots=[{id:"default"}];
+let active=LS.get("dn_active","default");
+if(!slots.some(s=>s.id===active))active=slots[0].id;
+const saveSlots=()=>{LS.set("dn_slots",slots);LS.set("dn_active",active)};
+let auth,db,unsub=null;
+const apps={};
+function appFor(id){if(!apps[id])apps[id]=id==="default"?initializeApp(firebaseConfig):initializeApp(firebaseConfig,id);return apps[id]}
+function useSlot(id){
+  active=id;saveSlots();
+  const a=appFor(id);auth=A.getAuth(a);db=F.getFirestore(a);auth.languageCode="he";
+  if(unsub)unsub();
+  unsub=A.onAuthStateChanged(auth,onAuth);
+}
+
+const VIEWS=["login","reg","verify","forgot","home"];
+function show(v){VIEWS.forEach(x=>$("v-"+x).hidden=x!==v);$("sub").textContent=v==="home"?"":"הרשת החברתית";$("trust").hidden=!(v==="login"||v==="reg");}
+function msg(id,t,cls){const e=$(id);e.textContent=t||"";e.className="msg"+(cls?" "+cls:"")}
+function busy(btn,on){$(btn).disabled=on}
+const ERR={
+  "auth/email-already-in-use":"כתובת המייל כבר רשומה",
+  "auth/invalid-email":"כתובת המייל לא תקינה",
+  "auth/weak-password":"הסיסמה חלשה מדי",
+  "auth/invalid-credential":"מייל או סיסמה שגויים",
+  "auth/wrong-password":"מייל או סיסמה שגויים",
+  "auth/user-not-found":"מייל או סיסמה שגויים",
+  "auth/too-many-requests":"יותר מדי ניסיונות. נסה שוב בעוד כמה דקות",
+  "auth/network-request-failed":"אין חיבור לאינטרנט",
+  "permission-denied":"אין הרשאה. ייתכן שכללי האבטחה עדיין לא הוגדרו"
+};
+const eMsg=e=>ERR[e&&e.code]||("שגיאה: "+(e&&(e.code||e.message)||e));
+
+/* ---- שם משתמש אקראי ---- */
+const ALPHA="abcdefghjkmnpqrstuvwxyz23456789";
+function randName(){let s="user_";for(let i=0;i<7;i++)s+=ALPHA[Math.floor(Math.random()*ALPHA.length)];return s}
+
+/* ---- מסך הבית ושינוי שם משתמש ---- */
+const RESERVED=['admin','administrator','support','darknet','darknetapp','glow','glowapp','glowteam','moderator','mod','help','staff','official','system','root','owner','security','team','info','contact','abuse','news','api','www','mail','null','undefined'];
+const isReserved=n=>/^[a-z]{1,4}$/.test(n)||/^[0-9_]+$/.test(n)||RESERVED.includes(n);
+let curUser="",isOwner=false;
+async function setHome(p,user){
+  curUser=p.username;
+  $("h-name").textContent=(p.first||"").trim();
+  $("h-user").textContent="@"+p.username;
+  $("h-editbox").hidden=true;$("h-panel").hidden=true;msg("h-msg");
+  const sl=slots.find(x=>x.id===active);
+  if(sl){sl.email=user.email;sl.username=p.username;sl.first=p.first||"";saveSlots()}
+  try{const o=await F.getDoc(F.doc(db,"config","owner"));isOwner=o.exists()&&o.data().uid===user.uid}catch(e){isOwner=false}
+  if(isOwner)$("h-user").textContent="@"+p.username+" · בעלים";
+  if(!/[?&]home\b/.test(location.search)){location.replace("app.html");return}
+  show("home");
+}
+function renderAccts(){
+  const box=$("h-accts");box.textContent="";
+  slots.filter(s=>s.email).forEach(s=>{
+    const b=document.createElement("button");b.className="acct"+(s.id===active?" on":"");
+    const l=document.createElement("span");l.dir="ltr";l.textContent=s.username?"@"+s.username:s.email;
+    const m=document.createElement("span");m.textContent=s.id===active?"✓":"";
+    b.append(l,m);
+    b.onclick=()=>{if(s.id!==active)useSlot(s.id);else $("h-panel").hidden=true};
+    box.append(b);
+  });
+}
+$("h-open").onclick=()=>{location.href="app.html"};
+$("h-settings").onclick=()=>{$("h-panel").hidden=!$("h-panel").hidden;renderAccts()};
+$("h-add").onclick=()=>{const id="s"+Date.now().toString(36);slots.push({id});useSlot(id)};
+$("l-cancel").onclick=()=>{
+  const cur=active,other=slots.find(s=>s.id!==cur&&s.email);
+  if(!other)return;
+  const c=slots.find(s=>s.id===cur);
+  if(c&&!c.email)slots=slots.filter(s=>s.id!==cur);
+  useSlot(other.id);
+};
+async function doLogout(){
+  const id=active;
+  try{await A.signOut(auth)}catch(e){}
+  slots=slots.filter(s=>s.id!==id);
+  const next=slots.find(s=>s.email)||slots[0];
+  if(next)useSlot(next.id);else{slots=[{id}];useSlot(id)}
+}
+$("h-edit").onclick=()=>{$("h-editbox").hidden=!$("h-editbox").hidden;$("h-new").value=curUser;msg("h-msg")};
+$("h-save").onclick=async()=>{
+  const user=auth.currentUser,name=$("h-new").value.trim().toLowerCase();
+  if(name===curUser){msg("h-msg","זה כבר שם המשתמש שלך","bad");return}
+  if(!(isOwner?/^[a-z0-9_]{1,20}$/:/^[a-z0-9_]{3,20}$/).test(name)){msg("h-msg","רק אותיות באנגלית, ספרות וקו תחתון, 3 עד 20 תווים","bad");return}
+  if(isReserved(name)&&!isOwner){msg("h-msg","שם המשתמש הזה שמור","bad");return}
+  busy("h-save",true);msg("h-msg","שומר…");
+  const nref=F.doc(db,"usernames",name),oref=F.doc(db,"usernames",curUser),uref=F.doc(db,"users",user.uid);
+  try{
+    await F.runTransaction(db,async tx=>{
+      const n=await tx.get(nref);
+      if(n.exists())throw {code:"taken"};
+      tx.set(nref,{uid:user.uid});
+      tx.update(uref,{username:name});
+      tx.delete(oref);
+    });
+    const sl2=slots.find(x=>x.id===active);if(sl2){sl2.username=name;saveSlots()}
+    curUser=name;$("h-user").textContent="@"+name+(isOwner?" · בעלים":"");
+    $("h-editbox").hidden=true;msg("h-msg");
+  }catch(e){
+    msg("h-msg",e&&e.code==="taken"?"שם המשתמש תפוס":(e&&e.code==="permission-denied"?"שם המשתמש לא זמין":eMsg(e)),"bad");
+  }finally{busy("h-save",false)}
+};
+
+/* ---- יצירת פרופיל אחרי אימות מייל ---- */
+const inflight={};
+function ensureProfile(user){return inflight[user.uid]||(inflight[user.uid]=ensureProfile0(user).finally(()=>{delete inflight[user.uid]}))}
+async function ensureProfile0(user){
+  const uref=F.doc(db,"users",user.uid);
+  const snap=await F.getDoc(uref);
+  if(snap.exists())return snap.data();
+  const [first,last]=String(user.displayName||"").split("|");
+  for(let i=0;i<6;i++){
+    const name=randName(),nref=F.doc(db,"usernames",name);
+    try{
+      await F.runTransaction(db,async tx=>{
+        const n=await tx.get(nref);
+        if(n.exists())throw {code:"taken"};
+        tx.set(nref,{uid:user.uid});
+        tx.set(uref,{first:(first||"").slice(0,40),username:name,createdAt:F.serverTimestamp()});
+        tx.set(F.doc(db,"data","users",user.uid,"name"),{first:(first||"").slice(0,40),last:(last||"").slice(0,40)});
+      });
+      return (await F.getDoc(uref)).data();
+    }catch(e){if(!(e&&e.code==="taken"))throw e}
+  }
+  throw new Error("לא הצלחנו ליצור שם משתמש. נסה שוב");
+}
+
+/* ---- מצב התחברות ---- */
+let handling=false,seq=0;
+async function onAuth(user){
+  if(handling)return;
+  const my=++seq;
+  try{
+    if(!user){
+      $("l-pass").value="";msg("l-msg");
+      $("l-cancel").hidden=!slots.some(s=>s.id!==active&&s.email);
+      show("login");return}
+    const sl=slots.find(x=>x.id===active);
+    if(sl&&!sl.email){sl.email=user.email;saveSlots()}
+    if(!user.emailVerified){$("v-email").textContent=user.email;show("verify");return}
+    const p=await ensureProfile(user);
+    if(my!==seq)return;
+    await setHome(p,user);
+  }catch(e){if(my===seq){show("login");msg("l-msg",eMsg(e),"bad")}}
+}
+
+/* ---- ניווט ---- */
+$("l-toreg").onclick=()=>{msg("r-msg");show("reg")};
+$("r-tologin").onclick=()=>{msg("l-msg");show("login")};
+$("l-forgot").onclick=()=>{$("f-email").value=$("l-email").value;msg("f-msg");show("forgot")};
+$("f-back").onclick=()=>{msg("l-msg");show("login")};
+
+/* ---- הרשמה ---- */
+$("r-go").onclick=async()=>{
+  const first=$("r-first").value.trim(),last=$("r-last").value.trim(),email=$("r-email").value.trim(),pass=$("r-pass").value;
+  if(!first){msg("r-msg","נא למלא שם פרטי","bad");return}
+  if(!email){msg("r-msg","נא להזין מייל","bad");return}
+  if(pass.length<8){msg("r-msg","הסיסמה חייבת להכיל לפחות 8 תווים","bad");return}
+  if(!$("r-terms").checked){msg("r-msg","יש לאשר את תנאי השימוש כדי להירשם","bad");return}
+  busy("r-go",true);msg("r-msg","יוצר חשבון…");
+  try{
+    handling=true;
+    const cr=await A.createUserWithEmailAndPassword(auth,email,pass);
+    await A.updateProfile(cr.user,{displayName:first.replace(/\|/g," ")+"|"+last.replace(/\|/g," ")});
+    await A.sendEmailVerification(cr.user,{url:location.origin+location.pathname});
+    handling=false;
+    $("v-email").textContent=cr.user.email;msg("v-msg","נשלח אליך מייל אימות","ok");show("verify");
+  }catch(e){handling=false;msg("r-msg",eMsg(e),"bad")}
+  finally{busy("r-go",false)}
+};
+
+/* ---- כניסה ---- */
+$("l-go").onclick=async()=>{
+  const email=$("l-email").value.trim(),pass=$("l-pass").value;
+  if(!email||!pass){msg("l-msg","נא למלא מייל וסיסמה","bad");return}
+  busy("l-go",true);msg("l-msg","נכנס…");
+  try{await A.signInWithEmailAndPassword(auth,email,pass);msg("l-msg","")}
+  catch(e){msg("l-msg",eMsg(e),"bad")}
+  finally{busy("l-go",false)}
+};
+$("l-pass").addEventListener("keydown",e=>{if(e.key==="Enter")$("l-go").click()});
+
+/* ---- אימות מייל ---- */
+$("v-done").onclick=async()=>{
+  busy("v-done",true);msg("v-msg","בודק…");
+  try{
+    await auth.currentUser.reload();
+    if(!auth.currentUser.emailVerified){msg("v-msg","המייל עדיין לא אומת. לחץ על הקישור שנשלח אליך","bad");return}
+    await auth.currentUser.getIdToken(true);
+    handling=true;
+    const p=await ensureProfile(auth.currentUser);
+    await setHome(p,auth.currentUser);
+    msg("v-msg","");
+  }catch(e){msg("v-msg",eMsg(e),"bad")}
+  finally{handling=false;busy("v-done",false)}
+};
+$("v-resend").onclick=async()=>{
+  busy("v-resend",true);
+  try{await A.sendEmailVerification(auth.currentUser,{url:location.origin+location.pathname});msg("v-msg","נשלח שוב","ok")}
+  catch(e){msg("v-msg",eMsg(e),"bad")}
+  finally{setTimeout(()=>busy("v-resend",false),15000)}
+};
+$("v-out").onclick=doLogout;
+$("h-out").onclick=doLogout;
+
+/* ---- איפוס סיסמה ---- */
+$("f-go").onclick=async()=>{
+  const email=$("f-email").value.trim();
+  if(!email){msg("f-msg","נא להזין מייל","bad");return}
+  busy("f-go",true);
+  try{await A.sendPasswordResetEmail(auth,email,{url:location.origin+location.pathname})}catch(e){if(e&&e.code==="auth/invalid-email"){msg("f-msg",eMsg(e),"bad");busy("f-go",false);return}}
+  msg("f-msg","אם הכתובת רשומה, נשלח אליה קישור לאיפוס סיסמה","ok");
+  setTimeout(()=>busy("f-go",false),15000);
+};
+useSlot(active);
+</script>
+</body>
+</html>
