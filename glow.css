@@ -1,0 +1,60 @@
+/* Glow design system: מקור האמת לצבעים, טיפוגרפיה ורכיבים בכל האתר (כניסה, הרשמה, תנאים, ובעתיד מיילים).
+   שחור ולבן עם כתום אחד. כתום משמש רק לפעולה הראשית ולמצב פעיל. */
+:root{
+  /* צבע */
+  --g-bg:#000;            /* רקע */
+  --g-surface:#101010;    /* כרטיס, שדה */
+  --g-line:#2a2a2a;       /* קו דק */
+  --g-text:#f5f5f5;       /* טקסט */
+  --g-mute:#8f8f8f;       /* טקסט משני */
+  --g-glow:#ff7a00;       /* הכתום של Glow: פעולה ראשית בלבד */
+  --g-glow-press:#e86c00;
+  --g-bad:#ff6b5e;
+  --g-ok:#3ddc84;
+  /* טיפוגרפיה */
+  --g-font:"Rubik","Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --g-t-xl:clamp(34px,9vw,44px);  /* כותרת מסך */
+  --g-t-l:22px;                   /* כותרת משנה */
+  --g-t-m:16px;                   /* גוף */
+  --g-t-s:13px;                   /* עזר */
+  /* מרווח ופינות */
+  --g-r-field:12px;
+  --g-r-btn:14px;
+  --g-r-card:18px;
+  --g-s:8px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body.glow{margin:0;background:var(--g-bg);color:var(--g-text);font-family:var(--g-font);font-size:var(--g-t-m);line-height:1.55;-webkit-text-size-adjust:100%}
+.glow h1,.glow h2{font-weight:700;letter-spacing:-.01em;line-height:1.15;margin:0}
+.glow a{color:var(--g-text);text-underline-offset:3px}
+
+/* שדות: כולל שדה תאריך שלא גולש מהמסך */
+.g-label{display:block;font-size:var(--g-t-s);color:var(--g-mute);margin:16px 0 6px}
+.g-input,.glow input:not([type=checkbox]):not([type=file]){
+  display:block;width:100%;max-width:100%;min-width:0;
+  background:var(--g-surface);color:var(--g-text);
+  border:1px solid var(--g-line);border-radius:var(--g-r-field);
+  padding:14px;font:inherit;font-size:16px;outline:none;
+  -webkit-appearance:none;appearance:none}
+.glow input[type=date]{min-height:50px;text-align:start}
+.glow input:focus-visible{border-color:var(--g-text)}
+.g-hint{font-size:var(--g-t-s);color:var(--g-mute);margin-top:6px}
+
+/* כפתורים */
+.g-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:16px;
+  font:inherit;font-weight:600;font-size:var(--g-t-m);cursor:pointer;
+  border-radius:var(--g-r-btn);padding:15px;border:1px solid transparent}
+.g-btn:focus-visible{outline:2px solid var(--g-text);outline-offset:2px}
+.g-btn:disabled{opacity:.5;cursor:default}
+.g-primary{background:var(--g-glow);color:#000}
+.g-primary:active{background:var(--g-glow-press)}
+.g-light{background:#fff;color:#111}
+.g-ghost{background:none;color:var(--g-text);border-color:var(--g-line)}
+.g-link{background:none;border:0;color:var(--g-text);font:inherit;font-size:14px;padding:10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--g-line)}
+
+.g-divider{display:flex;align-items:center;gap:12px;color:var(--g-mute);font-size:var(--g-t-s);margin:22px 0 4px}
+.g-divider:before,.g-divider:after{content:"";flex:1;height:1px;background:var(--g-line)}
+.g-msg{min-height:22px;margin-top:14px;font-size:14px}
+.g-msg.bad{color:var(--g-bad)}.g-msg.ok{color:var(--g-ok)}
+.g-card{background:var(--g-surface);border:1px solid var(--g-line);border-radius:var(--g-r-card);padding:18px}

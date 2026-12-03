@@ -3,51 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Glow</title><link rel="icon" type="image/png" href="glow-64.png"><link rel="apple-touch-icon" href="glow-192.png">
+<title>Glow</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap"><link rel="stylesheet" href="glow.css"><link rel="icon" type="image/png" href="glow-64.png"><link rel="apple-touch-icon" href="glow-192.png">
 <style>
-  :root{--bg:#000;--fg:#fff;--mut:#9a9a9a;--line:#2a2a2a;--or:#ff7a00;--bad:#ff5a4d;--ok:#3ddc84}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px 16px}
+  /* מסכי כניסה והרשמה. כל הערכים מגיעים מ-glow.css */
+  body{min-height:100vh;display:flex;justify-content:center;padding:28px 20px 40px}
   main{width:100%;max-width:400px}
-  h1{font-size:34px;margin:0 0 4px;text-align:center;letter-spacing:.5px}
-  .sub{color:var(--mut);text-align:center;margin:0 0 26px;font-size:14px}
-  h2{font-size:20px;margin:0 0 14px}
-  label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
-  input{width:100%;background:#0d0d0d;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;outline:none}
-  input:focus{border-color:var(--or)}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+  .brand img{width:48px;height:48px;border-radius:12px;display:block}
+  .brand b{font-size:24px;font-weight:700;letter-spacing:-.01em}
+  .trust{font-size:var(--g-t-s);color:var(--g-mute);margin-inline-start:auto}
+  .glow h2{font-size:var(--g-t-xl);margin:0 0 22px}
+  .lead{color:var(--g-mute);margin:-10px 0 22px}
+  label{display:block;font-size:var(--g-t-s);color:var(--g-mute);margin:16px 0 6px}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  button{font:inherit;cursor:pointer}
-  .main{width:100%;margin-top:18px;background:var(--or);color:#fff;border:0;border-radius:24px;padding:14px;font-size:16px;font-weight:600}
+  .main{display:block;width:100%;margin-top:18px;background:var(--g-glow);color:#000;border:0;border-radius:var(--g-r-btn);padding:15px;font:inherit;font-weight:600;font-size:var(--g-t-m);cursor:pointer}
+  .main:active{background:var(--g-glow-press)}
   .main:disabled{opacity:.5}
-  .link{background:none;border:0;color:var(--or);padding:8px 0;font-size:14px}
+  .ghost{display:block;width:100%;margin-top:10px;background:none;color:var(--g-text);border:1px solid var(--g-line);border-radius:var(--g-r-btn);padding:14px;font:inherit;font-size:var(--g-t-m);cursor:pointer}
+  .link{background:none;border:0;color:var(--g-text);font:inherit;font-size:14px;padding:10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--g-line)}
+  button:focus-visible{outline:2px solid var(--g-text);outline-offset:2px}
   .center{text-align:center}
-  .msg{min-height:20px;margin-top:12px;font-size:14px;text-align:center}
-  .msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
-  .card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
-  .tag{color:var(--or);font-weight:600}
-  .acct{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;color:var(--fg);border:0;border-radius:10px;padding:10px 6px;font-size:15px;text-align:start}
-  .acct.on{color:var(--or)}
-  .ghost{width:100%;margin-top:10px;background:none;color:var(--fg);border:1px solid var(--line);border-radius:24px;padding:12px;font-size:15px}
-  [hidden]{display:none!important}
+  .msg{min-height:22px;margin-top:14px;font-size:14px}
+  .msg.bad{color:var(--g-bad)}.msg.ok{color:var(--g-ok)}
+  .card{background:var(--g-surface);border:1px solid var(--g-line);border-radius:var(--g-r-card);padding:18px;margin:14px 0}
+  .tag{color:var(--g-glow);font-weight:600}
+  .acct{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;color:var(--g-text);border:0;border-radius:10px;padding:12px 6px;font:inherit;font-size:15px;text-align:start;cursor:pointer}
+  .acct.on{color:var(--g-glow)}
+  .gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;background:#fff;color:#111;border:0;border-radius:var(--g-r-btn);padding:15px;font:inherit;font-weight:600;font-size:var(--g-t-m);cursor:pointer}
+  .gbtn svg{width:20px;height:20px;flex:none}
+  .gbtn:disabled{opacity:.6}
+  .note{font-size:var(--g-t-s);color:var(--g-mute);margin-top:10px}
+  .note a{color:var(--g-text)}
+  .or{display:flex;align-items:center;gap:12px;color:var(--g-mute);font-size:var(--g-t-s);margin:22px 0 2px}
+  .or:before,.or:after{content:"";flex:1;height:1px;background:var(--g-line)}
+  #v-welcome{display:flex;flex-direction:column;min-height:calc(100vh - 68px);text-align:center}
+  .hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 0}
+  .hero img{width:150px;height:150px;border-radius:36px;box-shadow:0 0 70px rgba(255,122,0,.35)}
+  .hero h1{font-size:clamp(32px,9vw,38px);margin:36px 0 10px}
+  .hero p{margin:0;font-size:17px;color:var(--g-mute)}
+  .big{padding:17px;font-size:17px;border-radius:16px}
+  #v-welcome .ghost{margin-top:12px}
 </style>
 </head>
-<body>
+<body class="glow">
 <main>
-  <img class="logo" src="glow-192.png" alt="Glow" width="84" height="84" style="display:block;margin:0 auto 8px;border-radius:20px"><h1>Glow</h1>
-  <p class="sub" id="sub">&nbsp;</p>
-  <div id="trust" hidden style="border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 18px;font-size:15px;text-align:center;color:var(--or);font-weight:600">רשת חברתית ישראלית</div>
+  <div class="brand" id="brand"><img src="glow-192.png" alt="" width="48" height="48"><b>Glow</b><span class="trust" id="trust" hidden>רשת חברתית ישראלית</span></div>
+  <p id="sub" hidden></p>
+
+  <section id="v-welcome" hidden>
+    <div class="hero">
+      <img src="glow-512.png" alt="Glow" width="150" height="150">
+      <h1>ברוכים הבאים ל-Glow</h1>
+      <p>רשת חברתית ישראלית</p>
+    </div>
+    <button class="gbtn big" id="w-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 12-2.1 16-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>המשך עם Google</button>
+    <button class="ghost big" id="w-email" type="button">המשך עם אימייל</button>
+    <div class="note center">בהמשך אתה מאשר את <a href="terms.html" target="_blank">תנאי השימוש</a></div>
+    <div class="msg center" id="w-msg"></div>
+  </section>
 
   <!-- כניסה -->
   <section id="v-login" hidden>
     <h2>כניסה</h2>
+    <button class="gbtn" id="l-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 12-2.1 16-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>כניסה עם Google</button>
+    <div class="note">בכניסה עם Google אתה מאשר את <a href="terms.html" target="_blank">תנאי השימוש</a></div>
+    <div class="or">או עם אימייל</div>
     <label for="l-email">אימייל</label>
     <input id="l-email" type="email" autocomplete="email" inputmode="email">
     <label for="l-pass">סיסמה</label>
     <input id="l-pass" type="password" autocomplete="current-password">
     <button class="main" id="l-go">כניסה</button>
-    <div class="center" style="color:var(--mut);font-size:13px;margin:12px 0 8px">או</div>
-    <button class="main" id="l-google" type="button" style="background:#fff;color:#222;border:1px solid var(--line)">כניסה עם Google</button>
-    <div class="center" style="color:var(--mut);font-size:12px;margin-top:6px">בכניסה עם Google אתה מאשר את <a href="terms.html" target="_blank" style="color:var(--or)">תנאי השימוש</a></div>
     <div class="center"><button class="link" id="l-forgot">שכחתי סיסמה</button></div>
     <div class="center"><button class="link" id="l-toreg">אין לך חשבון? הרשמה</button></div>
     <div class="center"><button class="link" id="l-cancel" hidden>חזרה לחשבון קיים</button></div>
@@ -57,18 +82,21 @@
   <!-- הרשמה -->
   <section id="v-reg" hidden>
     <h2>הרשמה</h2>
+    <button class="gbtn" id="r-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 12-2.1 16-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>הרשמה עם Google</button>
+    <div class="note">בהרשמה עם Google אתה מאשר את <a href="terms.html" target="_blank">תנאי השימוש</a></div>
+    <div class="or">או עם אימייל</div>
     <div class="two">
       <div><label for="r-first">שם פרטי</label><input id="r-first" autocomplete="given-name" maxlength="40"></div>
       <div><label for="r-last">שם משפחה (לא חובה)</label><input id="r-last" autocomplete="family-name" maxlength="40"></div>
     </div>
     <label for="r-user">שם משתמש (לא חובה)</label>
     <input id="r-user" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="ריק = נקבע לך שם אוטומטי">
-    <div style="color:var(--mut);font-size:12px;margin-top:4px">אותיות באנגלית, ספרות וקו תחתון, 3 עד 20 תווים. אפשר לשנות גם אחר כך.</div>
+    <div style="color:var(--g-mute);font-size:12px;margin-top:4px">אותיות באנגלית, ספרות וקו תחתון, 3 עד 20 תווים. אפשר לשנות גם אחר כך.</div>
     <label for="r-email">אימייל</label>
     <input id="r-email" type="email" autocomplete="email" inputmode="email">
     <label for="r-pass">סיסמה (לפחות 8 תווים)</label>
     <input id="r-pass" type="password" autocomplete="new-password">
-    <label style="display:flex;align-items:flex-start;gap:10px;margin:16px 0 0;font-size:14px;color:var(--fg)"><input type="checkbox" id="r-terms" style="width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--or)"><span>אני מאשר/ת את <a href="terms.html" target="_blank" style="color:var(--or)">תנאי השימוש</a></span></label>
+    <label style="display:flex;align-items:flex-start;gap:10px;margin:18px 0 0;font-size:14px;color:var(--g-text)"><input type="checkbox" id="r-terms" style="width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--g-glow)"><span>אני מאשר/ת את <a href="terms.html" target="_blank" style="color:var(--g-text)">תנאי השימוש</a></span></label>
     <button class="main" id="r-go">הרשמה</button>
 
     <div class="center"><button class="link" id="r-tologin">כבר יש לך חשבון? כניסה</button></div>
@@ -78,7 +106,7 @@
   <!-- אימות מייל -->
   <section id="v-verify" hidden>
     <h2>אימות כתובת מייל</h2>
-    <div class="card">שלחנו קישור אימות אל <b id="v-email"></b>.<br>לחץ עליו, וחזור לכאן.<br><span style="color:var(--mut);font-size:13px">המייל נשלח ממערכת האימות הרשמית של Glow (Google Firebase), מהכתובת noreply@darknet-27a5a.firebaseapp.com, והוא באנגלית. הקישור בו בטוח ושייך לאפליקציה.<br>לא הגיע? בדוק גם בספאם.</span></div>
+    <div class="card">שלחנו קישור אימות אל <b id="v-email"></b>.<br>לחץ עליו, וחזור לכאן.<br><span style="color:var(--g-mute);font-size:13px">המייל נשלח ממערכת האימות הרשמית של Glow (Google Firebase), מהכתובת noreply@darknet-27a5a.firebaseapp.com, והוא באנגלית. הקישור בו בטוח ושייך לאפליקציה.<br>לא הגיע? בדוק גם בספאם.</span></div>
     <button class="main" id="v-done">אימתתי, המשך</button>
     <button class="ghost" id="v-resend">שלח שוב</button>
     <button class="ghost" id="v-out">יציאה</button>
@@ -112,13 +140,13 @@
         <div class="msg" id="h-msg"></div>
       </div>
       <div class="card" style="padding:10px">
-        <div style="color:var(--mut);font-size:13px;margin-bottom:8px">החשבונות שלך</div>
+        <div style="color:var(--g-mute);font-size:13px;margin-bottom:8px">החשבונות שלך</div>
         <div id="h-accts"></div>
       </div>
       <button class="ghost" id="h-add">הוספת חשבון</button>
       <button class="ghost" id="h-out">התנתקות</button>
     </div>
-    <p class="center" style="color:var(--mut);font-size:14px">בשלבים הבאים נחבר לכאן את שאר האתר.</p>
+    <p class="center" style="color:var(--g-mute);font-size:14px">בשלבים הבאים נחבר לכאן את שאר האתר.</p>
   </section>
 </main>
 
@@ -151,8 +179,8 @@ function useSlot(id){
   unsub=A.onAuthStateChanged(auth,onAuth);
 }
 
-const VIEWS=["login","reg","verify","forgot","home"];
-function show(v){VIEWS.forEach(x=>$("v-"+x).hidden=x!==v);$("sub").textContent=v==="home"?"":"הרשת החברתית";$("trust").hidden=!(v==="login"||v==="reg");}
+const VIEWS=["welcome","login","reg","verify","forgot","home"];
+function show(v){VIEWS.forEach(x=>$("v-"+x).hidden=x!==v);$("sub").textContent=v==="home"?"":"הרשת החברתית";$("trust").hidden=!(v==="login"||v==="reg");$("brand").hidden=v==="welcome";}
 function msg(id,t,cls){const e=$(id);e.textContent=t||"";e.className="msg"+(cls?" "+cls:"")}
 function busy(btn,on){$(btn).disabled=on}
 const ERR={
@@ -278,7 +306,7 @@ async function onAuth(user){
     if(!user){
       $("l-pass").value="";msg("l-msg");
       $("l-cancel").hidden=!slots.some(s=>s.id!==active&&s.email);
-      show("login");return}
+      show("welcome");return}
     const sl=slots.find(x=>x.id===active);
     if(sl&&!sl.email){sl.email=user.email;saveSlots()}
     if(!user.emailVerified){$("v-email").textContent=user.email;show("verify");return}
@@ -326,15 +354,19 @@ $("l-go").onclick=async()=>{
   finally{busy("l-go",false)}
 };
 $("l-pass").addEventListener("keydown",e=>{if(e.key==="Enter")$("l-go").click()});
-$("l-google").onclick=async()=>{
-  busy("l-google",true);msg("l-msg","נפתח חלון Google…");
-  try{await A.signInWithPopup(auth,new A.GoogleAuthProvider());msg("l-msg","")}
+const goog=async(btn,mid)=>{
+  busy(btn,true);msg(mid,"נפתח חלון Google…");
+  try{await A.signInWithPopup(auth,new A.GoogleAuthProvider());msg(mid,"")}
   catch(e){
-    if(e&&(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request"))msg("l-msg","");
-    else if(e&&e.code==="auth/popup-blocked")msg("l-msg","הדפדפן חסם את החלון. אפשר חלונות קופצים ונסה שוב","bad");
-    else msg("l-msg",eMsg(e),"bad")}
-  finally{busy("l-google",false)}
+    if(e&&(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request"))msg(mid,"");
+    else if(e&&e.code==="auth/popup-blocked")msg(mid,"הדפדפן חסם את החלון. אפשר חלונות קופצים ונסה שוב","bad");
+    else msg(mid,eMsg(e),"bad")}
+  finally{busy(btn,false)}
 };
+$("l-google").onclick=()=>goog("l-google","l-msg");
+$("w-google").onclick=()=>goog("w-google","w-msg");
+$("w-email").onclick=()=>{msg("l-msg");show("login")};
+$("r-google").onclick=()=>goog("r-google","r-msg");
 
 /* ---- אימות מייל ---- */
 $("v-done").onclick=async()=>{
