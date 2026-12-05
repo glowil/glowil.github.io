@@ -104,7 +104,7 @@ let id="default";try{id=JSON.parse(localStorage.getItem("dn_active"))||"default"
 const app=id==="default"?initializeApp(cfg):initializeApp(cfg,id);
 const auth=A.getAuth(app),fdb=F.getFirestore(app);
 const u=await new Promise(res=>{const off=A.onAuthStateChanged(auth,x=>{off();res(x)})});
-const home=()=>location.replace("index.html");
+const home=()=>{try{sessionStorage.setItem("g_fa","1")}catch(e){}return location.replace((/^#(post|c)=/.test(location.hash)?"post.html":"index.html")+location.hash)};
 if(!u||!u.emailVerified){home()}
 else{
   let ok=false;try{ok=(await F.getDoc(F.doc(fdb,"users",u.uid))).exists()}catch(e){}

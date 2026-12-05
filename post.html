@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glow</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="glow-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="glow.css">
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 120px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--g-line);position:sticky;top:0;background:var(--g-bg);z-index:5}
+.top img{height:30px;width:30px;border-radius:8px}
+.top b{font-size:20px;letter-spacing:-.01em}
+.top a.b{background:var(--g-glow);color:#000;text-decoration:none;font-weight:700;padding:9px 16px;border-radius:var(--g-r-btn);font-size:15px}
+.card{padding:18px 0;border-bottom:1px solid var(--g-line)}
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--g-surface);border:1px solid var(--g-line);object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--g-mute);flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.nm{font-weight:700}.un,.tm{color:var(--g-mute);font-size:var(--g-t-s)}
+.tx{white-space:pre-wrap;word-break:break-word;font-size:17px;line-height:1.6}
+.md{margin-top:12px;border-radius:var(--g-r-card);overflow:hidden;border:1px solid var(--g-line)}
+.md img,.md video{display:block;width:100%;max-height:70vh;object-fit:cover;background:#000}
+.cm{padding:14px 0;border-bottom:1px solid var(--g-line)}
+.cm .tx{font-size:15px;margin-top:6px}
+h2.ch{font-size:var(--g-t-l);margin:22px 0 4px}
+.msg{padding:40px 0;text-align:center;color:var(--g-mute)}
+.msg a{color:var(--g-glow)}
+#gate{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#gate.on{display:flex}
+.sheet{width:100%;max-width:560px;background:var(--g-surface);border:1px solid var(--g-line);border-radius:var(--g-r-card) var(--g-r-card) 0 0;padding:28px 22px calc(26px + env(safe-area-inset-bottom));animation:up .35s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sheet h2{font-size:26px;margin-bottom:8px}
+.sheet p{color:var(--g-mute);margin:0 0 20px}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-weight:700;font-size:17px;padding:15px;border-radius:var(--g-r-btn);border:1px solid var(--g-line);color:var(--g-text);background:transparent;margin-top:10px}
+.btn.p{background:var(--g-glow);border-color:var(--g-glow);color:#000}
+.btn:focus-visible,.top a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body class="glow">
+<div class="wrap">
+  <div class="top"><b>Glow</b><a class="b" id="join" href="index.html">הרשמה</a></div>
+  <div id="out"><div class="msg">טוען…</div></div>
+</div>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
+  <div class="sheet">
+    <h2 id="gt">הצטרפו ל-Glow</h2>
+    <p>כדי לראות עוד, להגיב ולעקוב אחרי אנשים צריך חשבון. ההרשמה לוקחת דקה.</p>
+    <a class="btn p" id="g1" href="index.html">הרשמה</a>
+    <a class="btn" id="g2" href="index.html">כניסה</a>
+  </div>
+</div>
+<script type="module">
+const firebaseConfig={apiKey:"AIzaSyB6kxHaH8UgQ9GGkGwtHIPhMqfM-DvVr7k",authDomain:"darknet-27a5a.firebaseapp.com",projectId:"darknet-27a5a",storageBucket:"darknet-27a5a.firebasestorage.app",messagingSenderId:"155330649709",appId:"1:155330649709:web:b1e70ff8fb4bc67bb82964"};
+const h=location.hash||"";
+const m=h.match(/^#(?:post=|c=)([A-Za-z0-9]+)/);
+const pid=m&&m[1];
+const out=document.getElementById("out");
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const say=x=>{out.textContent="";const d=el("div","msg");d.append(x);out.append(d)};
+const goApp=()=>location.replace("app.html"+h);
+const home="index.html"+h;
+for(const id of["join","g1","g2"])document.getElementById(id).href=home;
+let gateShown=false;
+const gate=()=>{if(gateShown)return;gateShown=true;document.getElementById("gate").classList.add("on");document.body.style.overflow="hidden"};
+const okMedia=u=>typeof u==="string"&&u.startsWith("https://res.cloudinary.com/");
+const ago=t=>{if(!t)return"";const s=(Date.now()-t)/1000;if(s<60)return"עכשיו";if(s<3600)return"לפני "+Math.floor(s/60)+" דק׳";if(s<86400)return"לפני "+Math.floor(s/3600)+" שע׳";return new Date(t).toLocaleDateString("he-IL")};
+function person(u,t){const hd=el("div","hd");const av=el("div","av");if(u&&typeof u.avatar==="string"&&(u.avatar.startsWith("https://res.cloudinary.com/")||u.avatar.startsWith("data:image/jpeg;base64,"))){const i=el("img");i.src=u.avatar;i.alt="";av.append(i)}else av.textContent=((u&&(u.first||u.username))||"?").trim().charAt(0).toUpperCase();const w=el("div");w.append(el("div","nm",(u&&u.first)||"משתמש"));w.append(el("div","un",(u&&u.username?"@"+u.username+" · ":"")+ago(t)));hd.append(av,w);return hd}
+if(!pid){location.replace("index.html")}
+else{
+  try{
+    const B="https://www.gstatic.com/firebasejs/10.12.2/";
+    const [{initializeApp},A,F]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
+    const app=initializeApp(firebaseConfig);const auth=A.getAuth(app);const db=F.getFirestore(app);
+    // מחוברים מקבלים את האפליקציה המלאה
+    const user=await new Promise(r=>{const u=A.onAuthStateChanged(auth,x=>{u();r(x)})});
+    let fa=false;try{fa=sessionStorage.getItem("g_fa")==="1";sessionStorage.removeItem("g_fa")}catch(e){}
+    if(user&&fa){location.replace("index.html"+h)}
+    else if(user&&user.emailVerified!==false){goApp()}
+    else{
+      let postId=pid,cid=null;
+      const mm=h.match(/^#c=([A-Za-z0-9]+)~([A-Za-z0-9]+)/);if(mm){postId=mm[1];cid=mm[2]}
+      const ps=await F.getDoc(F.doc(db,"posts",postId)).catch(()=>null);
+      if(!ps||!ps.exists()){const a=el("a",null,"הצטרפו ל-Glow");a.href="index.html";say("הפוסט לא זמין לצפייה בלי חשבון. ");out.firstChild.append(a);gate()}
+      else{
+        const p=ps.data();
+        const us=await F.getDoc(F.doc(db,"users",p.uid)).catch(()=>null);
+        const u=us&&us.exists()?us.data():null;
+        out.textContent="";
+        const c=el("div","card");c.append(person(u,p.t));
+        if(p.text)c.append(el("div","tx",p.text));
+        if(okMedia(p.url)){const md=el("div","md");if(p.kind==="video"||/\/video\/upload\//.test(p.url)){const v=el("video");v.src=p.url;v.controls=true;v.playsInline=true;v.preload="metadata";md.append(v)}else{const i=el("img");i.src=p.url;i.alt="";md.append(i)}c.append(md)}
+        out.append(c);
+        document.title=((u&&u.first)||"Glow")+" ב-Glow";
+        const hd=el("h2","ch","תגובות");out.append(hd);
+        try{
+          const cs=await F.getDocs(F.query(F.collection(db,"comments"),F.where("pid","==",postId)));
+          const L=cs.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.t||0)-(b.t||0)).slice(0,30);
+          const uc={};
+          await Promise.all([...new Set(L.map(x=>x.uid))].map(async id=>{const s=await F.getDoc(F.doc(db,"users",id)).catch(()=>null);uc[id]=s&&s.exists()?s.data():null}));
+          if(!L.length)out.append(el("div","msg","אין תגובות עדיין"));
+          L.forEach(x=>{const d=el("div","cm");d.append(person(uc[x.uid],x.t));d.append(el("div","tx",x.text||""));out.append(d)});
+        }catch(e){out.append(el("div","msg","התגובות זמינות אחרי כניסה"))}
+        setTimeout(gate,5000);
+        addEventListener("scroll",()=>{if(scrollY>400)setTimeout(gate,800)},{passive:true,once:true});
+      }
+    }
+  }catch(e){console.error(e);location.replace("index.html"+h)}
+}
+</script>
+</body>
+</html>
