@@ -46,6 +46,81 @@
 </style>
 </head>
 <body class="glow">
+<script>
+/* Glow splash: אנימציית לוגו. glowSplash("long") לפני הרישום, glowSplash("short") בכל כניסה לאפליקציה */
+(function(){
+  if(window.glowSplash)return;
+  window.glowSplash=function(mode,done){
+    try{
+      var long=mode==="long";
+      var rm=document.documentElement.classList.contains("rm")||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+      try{if(localStorage.getItem("dn_rm")==="1")rm=true}catch(e){}
+      if(rm){done&&done();return}
+      var NS="http://www.w3.org/2000/svg";
+      var ov=document.createElement("div");
+      ov.id="gsplash";
+      ov.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease;touch-action:manipulation";
+      ov.innerHTML='<svg viewBox="0 0 1080 1080" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;max-width:100vh;max-height:100vw;max-width:min(100vw,100vh);max-height:min(100vw,100vh)">'+
+'<defs><radialGradient id="gsg" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#ff9a2e"/><stop offset="1" stop-color="#ff6a00"/></radialGradient>'+
+'<radialGradient id="gsh"><stop offset="0" stop-color="#ff7a00" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient></defs>'+
+'<g id="gs-logo" transform="translate(540 540)"><g transform="scale(1.55) translate(-256 -268)">'+
+'<circle id="gs-halo" cx="256" cy="268" r="260" fill="url(#gsh)" opacity="0"/>'+
+'<circle id="gs-r1" cx="256" cy="268" r="140" fill="none" stroke="#ff7a00" stroke-width="3" opacity="0"/>'+
+'<circle id="gs-r2" cx="256" cy="268" r="140" fill="none" stroke="#ff7a00" stroke-width="2" opacity="0"/>'+
+'<g id="gs-sun"><circle cx="256" cy="268" r="140" fill="url(#gsg)"/>'+
+'<g id="gs-eyeL"><ellipse cx="212" cy="276" rx="15" ry="19" fill="#000"/><circle cx="217" cy="269" r="5.5" fill="#fff"/></g>'+
+'<g id="gs-eyeR"><ellipse cx="292" cy="296" rx="15" ry="19" fill="#000"/><circle cx="297" cy="289" r="5.5" fill="#fff"/></g>'+
+'<path id="gs-smile" d="M232 328q30 28 62 2" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round" stroke-dasharray="80" stroke-dashoffset="80"/>'+
+'<circle id="gs-ch1" cx="178" cy="316" r="13" fill="#ff4d00" opacity="0"/><circle id="gs-ch2" cx="326" cy="338" r="13" fill="#ff4d00" opacity="0"/></g>'+
+'<circle id="gs-bite" cx="352" cy="190" r="82" fill="#000" opacity="0"/>'+
+'<g id="gs-st1"><path d="M385 112l9 22 22 9-22 9-9 22-9-22-22-9 22-9z" fill="#fff"/></g>'+
+'<g id="gs-st2"><path d="M430 215l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#fff"/></g>'+
+'<circle id="gs-st3" cx="352" cy="82" r="7" fill="#fff"/></g></g>'+
+(long?'<g transform="translate(540 905)"><g id="gs-word" font-family="Rubik,\'Open Sans\',Arial,sans-serif" font-weight="800" font-size="150"><text id="gs-w1" fill="#f5f5f5" opacity="0">G</text><text id="gs-w2" fill="#f5f5f5" opacity="0">l</text><text id="gs-w3" fill="#f5f5f5" opacity="0">o</text><text id="gs-w4" fill="#ff7a00" opacity="0">w</text></g>'+
+'<text id="gs-sub" x="0" y="80" text-anchor="middle" font-family="Rubik,\'Open Sans\',Arial,sans-serif" font-weight="600" font-size="44" fill="#ff7a00" opacity="0" direction="rtl">רשת חברתית ישראלית</text></g>'+
+'<text x="540" y="1040" text-anchor="middle" font-family="Rubik,Arial,sans-serif" font-size="26" fill="#8f8f8f" opacity=".7" direction="rtl">הקש כדי לדלג</text>':'')+
+'<circle id="gs-spark" cx="540" cy="540" r="0" fill="#fff"/></svg>';
+      (document.body||document.documentElement).appendChild(ov);
+      var $=function(i){return document.getElementById("gs-"+i)};
+      var cl=function(x,a,b){a=a||0;b=b==null?1:b;return Math.min(b,Math.max(a,x))};
+      var eo=function(x){return 1-Math.pow(1-cl(x),3)};
+      var eb=function(x){x=cl(x);var c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+      var ei=function(x){x=cl(x);return x*x*(3-2*x)};
+      var sc=function(id,cx,cy,s){$(id).setAttribute("transform","translate("+cx+" "+cy+") scale("+s+") translate("+(-cx)+" "+(-cy)+")")};
+      var pop=function(id,t,t0,cx,cy,d){var k=eb((t-t0)/(d||.5));sc(id,cx,cy,Math.max(0,k));$(id).style.opacity=cl((t-t0)/.15)};
+      if(long){var ids=["w1","w2","w3","w4"],ws=[],tot=0;ids.forEach(function(i){var w=$(i).getComputedTextLength();ws.push(w);tot+=w});var x=-tot/2;ids.forEach(function(i,k){$(i).setAttribute("x",x);x+=ws[k]})}
+      var SPEED=long?1:1.9,END=long?6.5:1.75,TT=long?6.5:3.0;
+      var draw=function(t){
+        var sp=t<.25?18*eo(t/.25):18*(1-eo((t-.25)/.35));$("spark").setAttribute("r",Math.max(0,sp));
+        sc("sun",256,268,Math.max(0,eb((t-.3)/1.0)));
+        var br=1+.012*Math.sin(t*3.2)*cl((t-2)/.5);
+        $("halo").setAttribute("opacity",cl((t-.4)/.8)*(.8+.15*Math.sin(t*2.6)));$("halo").setAttribute("r",230+40*eo((t-.4)/1.2));
+        [["r1",.6],["r2",1.0]].forEach(function(a){var k=cl((t-a[1])/1.3);$(a[0]).setAttribute("r",140+260*eo(k));$(a[0]).setAttribute("opacity",k>0&&k<1?.6*(1-k):0)});
+        var bk=eo((t-1.2)/.8);$("bite").setAttribute("cx",352+260*(1-bk));$("bite").setAttribute("cy",190-260*(1-bk));$("bite").setAttribute("opacity",cl((t-1.2)/.1));
+        pop("st1",t,1.9,402,134,.55);pop("st2",t,2.1,442,227,.5);pop("st3",t,2.3,352,82,.4);
+        if(t>2.8){var tw=function(id,cx,cy,ph){sc(id,cx,cy,1+.18*Math.sin(t*4+ph))};tw("st1",402,134,0);tw("st2",442,227,1.7);tw("st3",352,82,3.1)}
+        var e1=eb((t-1.9)/.5),e2=eb((t-2.05)/.5),bl=1,bt=t-3.4;if(bt>0&&bt<.16)bl=1-.9*Math.sin(bt/.16*Math.PI);bt=t-5.0;if(bt>0&&bt<.16)bl=1-.9*Math.sin(bt/.16*Math.PI);
+        $("eyeL").setAttribute("transform","translate(212 276) scale("+Math.max(0,e1)+" "+Math.max(0,e1)*bl+") translate(-212 -276)");
+        $("eyeR").setAttribute("transform","translate(292 296) scale("+Math.max(0,e2)+" "+Math.max(0,e2)*bl+") translate(-292 -296)");
+        $("smile").setAttribute("stroke-dashoffset",80*(1-eo((t-2.3)/.5)));
+        $("ch1").setAttribute("opacity",.55*cl((t-2.5)/.4));$("ch2").setAttribute("opacity",.55*cl((t-2.5)/.4));
+        if(long){var mv=ei((t-3.3)/.9);$("logo").setAttribute("transform","translate(540 "+(500-50*mv)+") scale("+(1-.2*mv)*br+")");
+          ["w1","w2","w3","w4"].forEach(function(id,i){var k=eo((t-3.5-i*.12)/.5);$(id).setAttribute("opacity",k);$(id).setAttribute("transform","translate(0 "+(1-k)*40+")")});
+          var s=eo((t-4.2)/.6);$("sub").setAttribute("opacity",s);$("sub").setAttribute("transform","translate(0 "+(1-s)*20+")")}
+        else{$("logo").setAttribute("transform","translate(540 540) scale("+br+")")}
+      };
+      var t0=null,fin=false,raf;
+      var finish=function(){if(fin)return;fin=true;cancelAnimationFrame(raf);ov.style.opacity="0";setTimeout(function(){ov.remove();done&&done()},420)};
+      ov.addEventListener("click",finish);
+      var loop=function(ts){if(fin)return;if(t0==null)t0=ts;var el=(ts-t0)/1000;var t=Math.min(el*SPEED,TT);draw(t);if(el>=END)finish();else raf=requestAnimationFrame(loop)};
+      draw(0);raf=requestAnimationFrame(loop);
+      setTimeout(finish,(END+1.5)*1000);
+    }catch(e){done&&done()}
+  };
+})();
+
+</script>
+<script>(function(){try{var li=Object.keys(localStorage).some(function(k){return k.indexOf("firebase:authUser")===0});if(!li&&!sessionStorage.getItem("g_sp")&&!/^#(post|c)=/.test(location.hash)&&!/[?&]home/.test(location.search)){sessionStorage.setItem("g_sp","1");glowSplash("long")}}catch(e){}})()</script>
 <main>
   <div class="brand" id="brand"><img src="glow-192.png" alt="" width="48" height="48"><b>Glow</b><span class="trust" id="trust" hidden>רשת חברתית ישראלית</span></div>
   <p id="sub" hidden></p>
