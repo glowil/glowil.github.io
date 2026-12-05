@@ -85,9 +85,8 @@
     <button class="gbtn" id="r-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 12-2.1 16-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>הרשמה עם Google</button>
     <div class="note">בהרשמה עם Google אתה מאשר את <a href="terms.html" target="_blank">תנאי השימוש</a></div>
     <div class="or">או עם אימייל</div>
-    <div class="two">
-      <div><label for="r-first">שם פרטי</label><input id="r-first" autocomplete="given-name" maxlength="40"></div>
-      <div><label for="r-last">שם משפחה (לא חובה)</label><input id="r-last" autocomplete="family-name" maxlength="40"></div>
+    <div class="two" style="display:block">
+      <div><label for="r-first">שם</label><input id="r-first" autocomplete="name" maxlength="40"></div>
     </div>
     <label for="r-user">שם משתמש (לא חובה)</label>
     <input id="r-user" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="ריק = נקבע לך שם אוטומטי">
@@ -213,7 +212,7 @@ async function setHome(p,user){
   if(sl){sl.email=user.email;sl.username=p.username;sl.first=p.first||"";saveSlots()}
   try{const o=await F.getDoc(F.doc(db,"config","owner"));isOwner=o.exists()&&o.data().uid===user.uid}catch(e){isOwner=false}
   if(isOwner)$("h-user").textContent="@"+p.username+" · בעלים";
-  if(!/[?&]home\b/.test(location.search)){location.replace("app.html");return}
+  if(!/[?&]home\b/.test(location.search)){location.replace("app.html"+location.hash);return}
   show("home");
 }
 function renderAccts(){
@@ -227,7 +226,7 @@ function renderAccts(){
     box.append(b);
   });
 }
-$("h-open").onclick=()=>{location.href="app.html"};
+$("h-open").onclick=()=>{location.href="app.html"+location.hash};
 $("h-settings").onclick=()=>{$("h-panel").hidden=!$("h-panel").hidden;renderAccts()};
 $("h-add").onclick=()=>{const id="s"+Date.now().toString(36);slots.push({id});useSlot(id)};
 $("l-cancel").onclick=()=>{
@@ -277,8 +276,8 @@ async function ensureProfile0(user){
   if(snap.exists())return snap.data();
   const dn=String(user.displayName||"");
   let first,last,want="";
-  if(dn.includes("|"))[first,last,want]=dn.split("|");
-  else{const i=dn.indexOf(" ");first=i<0?dn:dn.slice(0,i);last=i<0?"":dn.slice(i+1)}
+  if(dn.includes("|")){[first,last,want]=dn.split("|");first=[first,last].filter(x=>x&&x.trim()).join(" ");last=""}
+  else{first=dn;last=""}
   want=String(want||"").toLowerCase();
   if(!(/^[a-z0-9_]{3,20}$/.test(want)&&!isReserved(want)))want="";
   for(let i=0;i<7;i++){
@@ -324,8 +323,8 @@ $("f-back").onclick=()=>{msg("l-msg");show("login")};
 
 /* ---- הרשמה ---- */
 $("r-go").onclick=async()=>{
-  const first=$("r-first").value.trim(),last=$("r-last").value.trim(),email=$("r-email").value.trim(),pass=$("r-pass").value;
-  if(!first){msg("r-msg","נא למלא שם פרטי","bad");return}
+  const first=$("r-first").value.trim(),last="",email=$("r-email").value.trim(),pass=$("r-pass").value;
+  if(!first){msg("r-msg","נא למלא שם","bad");return}
   const uname=$("r-user").value.trim().toLowerCase();
   if(uname&&!/^[a-z0-9_]{3,20}$/.test(uname)){msg("r-msg","שם משתמש: אותיות באנגלית, ספרות וקו תחתון, 3 עד 20 תווים","bad");return}
   if(uname&&isReserved(uname)){msg("r-msg","שם המשתמש הזה שמור, בחר אחר","bad");return}
