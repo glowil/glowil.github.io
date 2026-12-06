@@ -183,7 +183,7 @@ const purge=async(me,uname,self)=>{
   for(const [c,f] of [["posts","uid"],["tips","uid"],["comments","uid"],["likes","uid"],["views","uid"],["follows","by"],["follows","to"],["dms","from"],["dms","to"]])await rm(c,f);
   await F.deleteDoc(F.doc(fdb,"data","users",me,"name")).catch(()=>{});
   await F.deleteDoc(F.doc(fdb,"presence",me)).catch(()=>{});
-  if(uname){const n=String(uname).toLowerCase();await F.deleteDoc(F.doc(fdb,"logins",n)).catch(()=>{});await F.deleteDoc(F.doc(fdb,"usernames",n)).catch(()=>{})}
+  if(uname){const n=String(uname).toLowerCase();await F.deleteDoc(F.doc(fdb,"usernames",n)).catch(()=>{})}
   await F.deleteDoc(F.doc(fdb,"users",me));
   if(self){await F.deleteDoc(F.doc(fdb,"deleting",me)).catch(()=>{});try{await u.delete()}catch(e){try{await A.signOut(auth)}catch(_){}}}
 };
