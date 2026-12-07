@@ -547,7 +547,8 @@ function restrictedMedia(d,b){const v=d.kind==="video",w=el("div");w.style.cssTe
   const a=el("button",null,"הצג");a.style.cssText="padding:6px 14px";a.onclick=e=>{e.stopPropagation();dmRev[d.id]=1;renderChat()};
   const c=el("button","g","אשר תמיד");c.style.cssText="padding:6px 12px;color:#fff;border-color:#fff";c.onclick=e=>{e.stopPropagation();const m=dmAppr();m[d.from]=1;try{localStorage.setItem("dn_appr_"+me,JSON.stringify(m))}catch(x){}renderChat()};
   r.append(a,c);w.append(el("span","ico","🔒"),t,r);w.firstChild===w.children[0]&&0;return w}
-function canDm(u){return (pr[u]||{}).dm!==false&&!blkMe(u)}
+function canDm(u){return ((pr[u]||{}).dm!==false||dms.some(x=>x.from===u&&x.to===me))&&!blkMe(u)}
+const dmkSet=new Set();async function dmMk(to){if(!to||(pr[me]||{}).dm!==false||dmkSet.has(to))return;try{await db.doc("dmok/"+me+"_"+to).set({t:Date.now()});dmkSet.add(to)}catch(e){}}
 function pick(u){dmTo=u;$("tn").textContent=nm(u);$("tav").textContent="";$("tav").append(avatar(u,38));$("comp").hidden=false;$("ibx").hidden=true;$("qr").textContent="";$("q").value="";rnote("");renderChat();markRead();renderMBadge();renderSeen()}
 function search(){const t=$("q").value.trim().replace(/^@+/,"").toLowerCase(),r=$("qr");r.textContent="";if(!t)return;Object.keys(unames).filter(u=>unames[u].toLowerCase().includes(t)).slice(0,8).forEach(u=>{const b=el("button","g");b.style.cssText="display:flex;align-items:center;gap:8px;width:100%;margin-bottom:6px;color:var(--tx)";b.append(avatar(u,30),el("span",null,unames[u]+(canDm(u)?"":" · לא מקבל הודעות")));if(canDm(u))b.onclick=()=>pick(u);else b.disabled=true;r.append(b)});if(!r.children.length)r.append(el("p","m","לא נמצא משתמש"))}
 function reportUI(p){const v=$("tv");v.hidden=false;v.textContent="";const c=el("div","c");c.style.cssText="width:100%;max-width:520px;margin:0";const t=el("textarea");t.rows=3;t.maxLength=500;t.placeholder="מה הסיבה לדיווח?";const s=el("button",null,"שליחת דיווח"),x=el("button","g","←");x.style.marginInlineStart="8px";x.onclick=()=>{v.hidden=true};s.onclick=async()=>{const r=t.value.trim();if(!r)return;try{await db.collection("reports").add({by:me,target:p.uid,postId:p.id,src:p.src||"post",text:String(p.text||"").slice(0,500),url:p.url||"",mk:p.mkind||p.kind||"",reason:r,status:"open",t:Date.now()});say("הדיווח נשלח");setTimeout(()=>say(""),1500)}catch(e){say("שליחת הדיווח נכשלה")}v.hidden=true};c.append(el("b",null,"דיווח על משתמש"),t,s,x);v.append(c)}
@@ -622,7 +623,7 @@ async function edPub(){if(banned())return;if(!assets){say("העלאת מדיה �
     const cap=S.cap,ex=feed?{text:S.txt||(S.vid?"":cap),url,kind,t:Date.now()}:{text:cap,url,kind,t:Date.now()};
     if(S.vid&&!burned){const o={ar:S.ar,items:S.items.map(i=>({k:i.k,s:i.s,x:Math.round(i.x),y:Math.round(i.y),c:i.c,sz:i.sz,f:i.f,b:i.b,st:i.st||0})),strokes:S.strokes.map(q=>({c:q.c,w:q.w,m:q.m?1:0,p:q.p.map(a=>[Math.round(a[0]),Math.round(a[1])])}))};if(o.items.length||o.strokes.length){const js=JSON.stringify(o);if(js.length>200000)throw new Error("הציור גדול מדי");ex.ovl=js}if(S.vf)ex.vf=S.vf;if(trimmed){ex.ts=S.ts;ex.te=S.te}}
     if(poster&&S.vid)ex.poster=poster;if(S.sens)ex.sens=true;{const tg=[...new Set(S.items.filter(i=>i.k==="m"&&i.u).map(i=>i.u))];if(tg.length)ex.tags=tg;const pl=S.items.find(i=>i.k==="p");if(pl&&pl.place)ex.place=pl.place}if(S.track)ex.music=S.track;if(vdS)ex.dur=Math.round(vdS*10)/10;if(S.mode==="dm"&&S.once){ex.once=true;ex.cap=ex.text;ex.text=""}
-    if(S.mode==="dm")await db.collection("dms").add({from:me,to:S.to,...ex});else if(feed)await db.collection("posts").add({uid:me,...ex});else await db.collection("tips").add({uid:me,...ex});
+    if(S.mode==="dm"){await dmMk(S.to);await db.collection("dms").add({from:me,to:S.to,...ex})}else if(feed)await db.collection("posts").add({uid:me,...ex});else await db.collection("tips").add({uid:me,...ex});
     sayFor(S.mode==="dm"?"נשלח ✓":"פורסם ✓",2200)}
   catch(e){sayFor("השיתוף נכשל"+(e&&e.message?": "+e.message:""),6000)}
   finally{upN--;if(!upN)upChip(false)}})()}
@@ -832,7 +833,7 @@ function startReportsOld(){db.collection("reports").orderBy("t","desc").limit(10
 let sanc={};
 let realOwn=false,acting=null,realMe=null;
 let lk={},lc={},cmt={},cmOpen={},pres={},marking={};var openRep={},rdr={},focusRep=null;
-async function sendDmRaw(to,o){if(banned())return;if(!to||!canDm(to)||iBlk(to)){say("לא ניתן לשלוח למשתמש הזה");throw new Error("blocked")}await db.collection("dms").add({from:me,to,text:"",t:Date.now(),...o})}
+async function sendDmRaw(to,o){if(banned())return;if(!to||!canDm(to)||iBlk(to)){say("לא ניתן לשלוח למשתמש הזה");throw new Error("blocked")}await dmMk(to);await db.collection("dms").add({from:me,to,text:"",t:Date.now(),...o})}
 /* חנוכה: עד סוף היום השמיני (12.12.2026) לייק מעלה חנוכיה קטנה עם נרות דולקים */
 let lastPt={x:innerWidth/2,y:innerHeight/2};addEventListener("pointerdown",e=>{lastPt={x:e.clientX,y:e.clientY}},{capture:true,passive:true});
 const hanukkah=()=>Date.now()<new Date("2026-12-12T23:59:59+02:00").getTime();
@@ -969,7 +970,7 @@ async function start(){
   me=await user.id();loadAge();
   say("");$("app").hidden=false;
   db.collection("posts").orderBy("t","desc").limit(1000).onSnapshot(s=>{const A=s.docs.map(d=>({id:d.id,...d.data()}));rmv.posts=A.filter(x=>x.rm);posts=A.filter(x=>!x.rm);renderRemoved();renderFeed();renderProfile();renderNotif()},()=>say("שגיאה בטעינת הפיד"));
-  {let dA=[],dB=[];const dmr=()=>{const m=new Map();dA.concat(dB).forEach(x=>m.set(x.id,x));const A=[...m.values()].sort((a,b)=>(a.t||0)-(b.t||0));rmv.dms=A.filter(x=>x.rm);dms=A.filter(x=>!x.rm);renderRemoved();renderChat();markRead();renderMBadge()};
+  {let dA=[],dB=[];const dmr=()=>{if((pr[me]||{}).dm===false)dA.forEach(x=>dmMk(x.to));const m=new Map();dA.concat(dB).forEach(x=>m.set(x.id,x));const A=[...m.values()].sort((a,b)=>(a.t||0)-(b.t||0));rmv.dms=A.filter(x=>x.rm);dms=A.filter(x=>!x.rm);renderRemoved();renderChat();markRead();renderMBadge()};
   db.collection("dms").where("from","==",me).onSnapshot(s=>{dA=s.docs.map(d=>({id:d.id,...d.data()}));dmr()},()=>{});
   db.collection("dms").where("to","==",me).onSnapshot(s=>{dB=s.docs.map(d=>({id:d.id,...d.data()}));dmr()},()=>{})}
   db.collection("profiles").onSnapshot(s=>{locks={};unames={};pr={};s.docs.forEach(d=>{const x=d.data()||{};pr[d.id]=x;locks[d.id]=!!x.locked;if(x.username)unames[d.id]=x.username});$("lock").checked=!!locks[me];$("dmok").checked=(pr[me]||{}).dm!==false;$("rrok").checked=(pr[me]||{}).rr!==false;$("lsok").checked=(pr[me]||{}).ls!==false;profLoaded=true;if(!window.__mn){window.__mn=1;migName()}if(!routeReady){routeReady=true;applyHash()}$("app").classList.toggle("nu",!unames[me]);$("reg").hidden=!!unames[me];ageGate();const m=pr[me]||{};if(okAv(m.avatar)){$("av").src=m.avatar;$("av").hidden=false}if(document.activeElement!==$("bio"))$("bio").value=m.bio||"";if(document.activeElement!==$("pfn"))$("pfn").value=m.first||"";renderFeed();renderChat();renderProfile();renderTips();renderTest();if(!$("v6").hidden)renderSearch()},()=>{});
@@ -1027,7 +1028,7 @@ async function start(){
     $("pub").disabled=false};
   $("send").onclick=async()=>{if(banned())return;
     const text=$("dm").value.trim(),to=dmTo;if(!text||!to||!canDm(to)||iBlk(to))return;
-    try{await db.collection("dms").add({from:me,to,text,t:Date.now()});$("dm").value="";dmSync()}catch(e){say("השליחה נכשלה")}};
+    try{await dmMk(to);await db.collection("dms").add({from:me,to,text,t:Date.now()});$("dm").value="";dmSync()}catch(e){say("השליחה נכשלה")}};
 }
 start();
 /* v51: whatsapp-style chat + editor */
